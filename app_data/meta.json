@@ -1,0 +1,24 @@
+{
+  "prepared_at": "2026-12-05T23:47:32",
+  "sklearn_version": "1.6.1",
+  "crs": "EPSG:32636",
+  "grid": {
+    "res": 60,
+    "x0": 678240.0,
+    "y0": 4115760.0,
+    "W": 491,
+    "H": 262
+  },
+  "model": {
+    "version": "v1",
+    "algorithm": "HistGradientBoosting",
+    "config": "C_kaks_gabari-mahalle",
+    "trained_at": "2026-12-06T01:22:04+03:00",
+    "n_train": 285,
+    "cv_metrics": {
+      "R2": 0.6100298160324231,
+      "RMSE_TL_m2": 6813.188526863358,
+      "MAE_TL_m2": 3725.269610607224
+    }
+  }
+}

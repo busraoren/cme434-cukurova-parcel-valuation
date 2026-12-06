@@ -16,9 +16,23 @@ TO_LL = Transformer.from_crs(fl.CRS, 'EPSG:4326', always_xy=True)
 
 # ---- fiyat endeksi sınıfları (çalışma alanı medyanı = 100)
 CLASS_BREAKS = [50, 80, 120, 200]
-CLASS_LABELS = ['Çok düşük (<50)', 'Düşük (50–80)', 'Orta (80–120)', 'Yüksek (120–200)', 'Çok yüksek (>200)']
+CLASS_LABELS_L = {
+    'tr': ['Çok düşük (<50)', 'Düşük (50–80)', 'Orta (80–120)', 'Yüksek (120–200)', 'Çok yüksek (>200)'],
+    'en': ['Very low (<50)', 'Low (50–80)', 'Medium (80–120)', 'High (120–200)', 'Very high (>200)'],
+}
 CLASS_COLORS = ['#ffffb2', '#fecc5c', '#fd8d3c', '#f03b20', '#bd0026']
-FAIR_LABELS = {'alt': 'Düşük fiyatlı (underpriced)', 'makul': 'Makul (fair)', 'ust': 'Pahalı (overpriced)'}
+FAIR_L = {
+    'tr': {'alt': 'Düşük fiyatlı (underpriced)', 'makul': 'Makul (fair)', 'ust': 'Pahalı (overpriced)'},
+    'en': {'alt': 'Underpriced', 'makul': 'Fair', 'ust': 'Overpriced'},
+}
+
+
+def class_labels(lang='tr'):
+    return CLASS_LABELS_L[lang]
+
+
+def _m(lang, tr, en):
+    return en if lang == 'en' else tr
 
 
 def classify_index(idx):
@@ -27,11 +41,16 @@ def classify_index(idx):
     return np.where(np.isfinite(idx), out, -1)
 
 
-def fair_label(ratio, tol=0.15):
+def fair_label(ratio, tol=0.15, lang='tr'):
     """ratio = istenen fiyat / tahmin edilen değer"""
     if not np.isfinite(ratio):
         return ''
-    return FAIR_LABELS['alt'] if ratio < 1 - tol else FAIR_LABELS['ust'] if ratio > 1 + tol else FAIR_LABELS['makul']
+    k = 'alt' if ratio < 1 - tol else 'ust' if ratio > 1 + tol else 'makul'
+    return FAIR_L[lang][k]
+
+
+def fair_key(ratio, tol=0.15):
+    return 'alt' if ratio < 1 - tol else 'ust' if ratio > 1 + tol else 'makul'
 
 
 # ---- kaynakların yüklenmesi
@@ -231,8 +250,8 @@ def _num(s):
     return pd.to_numeric(s.astype(str).str.strip().str.replace(' ', '').str.replace(',', '.'), errors='coerce')
 
 
-def read_upload(name, raw):
-    """CSV veya GeoJSON dosyasını DataFrame'e çevirir. (df, hata_listesi)"""
+def read_upload(name, raw, lang='tr'):
+    """CSV veya GeoJSON dosyasını DataFrame'e çevirir. (df, mesaj_listesi)"""
     errs = []
     try:
         if name.lower().endswith(('.geojson', '.json')):
@@ -240,7 +259,8 @@ def read_upload(name, raw):
             if g.crs is not None and g.crs.to_epsg() != 4326:
                 g = g.to_crs(4326)
             if len(g) and not set(g.geometry.geom_type.dropna()) <= {'Point'}:
-                errs.append('Uyarı: nokta olmayan geometriler merkez noktasına (centroid) çevrildi.')
+                errs.append(_m(lang, 'Uyarı: nokta olmayan geometriler merkez noktasına (centroid) çevrildi.',
+                               'Warning: non-point geometries were converted to their centroids.'))
             c = g.geometry.centroid
             df = pd.DataFrame(g.drop(columns='geometry'))
             df['longitude'], df['latitude'] = c.x.values, c.y.values
@@ -248,21 +268,24 @@ def read_upload(name, raw):
             text = raw.decode('utf-8-sig', errors='replace')
             df = pd.read_csv(io.StringIO(text), sep=None, engine='python')
     except Exception as e:                                       # noqa
-        return None, [f'HATA: Dosya okunamadı ({type(e).__name__}). CSV (UTF-8) veya GeoJSON olmalı.']
+        return None, [_m(lang, f'HATA: Dosya okunamadı ({type(e).__name__}). CSV (UTF-8) veya GeoJSON olmalı.',
+                         f'ERROR: The file could not be read ({type(e).__name__}). It must be a UTF-8 CSV or a GeoJSON file.')]
     df.columns = [ALIASES.get(re.sub(r'\s+', '_', str(c).strip().lower()), re.sub(r'\s+', '_', str(c).strip().lower()))
                   for c in df.columns]
     return df, errs
 
 
-def validate_upload(df, R, drop_bad=True):
+def validate_upload(df, R, drop_bad=True, lang='tr'):
     """Sütun, değer ve koordinat doğrulaması. (temiz_df, hatalar, uyarılar)"""
     errors, warns = [], []
     need = ['latitude', 'longitude', 'imar', 'area_m2']
     miss = [c for c in need if c not in df.columns]
     if miss:
-        return None, [f'HATA: Zorunlu sütun(lar) eksik: {", ".join(miss)}. Şablonu indirip aynı sütun adlarını kullanın.'], warns
+        return None, [_m(lang, f'HATA: Zorunlu sütun(lar) eksik: {", ".join(miss)}. Şablonu indirip aynı sütun adlarını kullanın.',
+                         f'ERROR: Required column(s) missing: {", ".join(miss)}. Download the template and use the same column names.')], warns
     if 'unit_tl_m2' not in df.columns and 'fiyat_tl' not in df.columns:
-        return None, ['HATA: Fiyat bilgisi yok. "fiyat_tl" (toplam fiyat) ya da "unit_tl_m2" (TL/m²) sütunu gerekli.'], warns
+        return None, [_m(lang, 'HATA: Fiyat bilgisi yok. "fiyat_tl" (toplam fiyat) ya da "unit_tl_m2" (TL/m²) sütunu gerekli.',
+                         'ERROR: No price column. Provide "fiyat_tl" (total price) or "unit_tl_m2" (TL/m²).')], warns
     d = df.copy().reset_index(drop=True)
     d['_satir'] = d.index + 2                                    # dosyadaki satır numarası (başlık = 1)
     for c in ['latitude', 'longitude', 'area_m2', 'fiyat_tl', 'unit_tl_m2', 'kaks', 'gabari'] + OPTIONAL_FEATURES:
@@ -270,43 +293,51 @@ def validate_upload(df, R, drop_bad=True):
             d[c] = _num(d[c]).where(d[c].astype(str).str.strip().ne('') & d[c].notna(), np.nan)
     bad = pd.Series(False, index=d.index)
 
-    def flag(mask, msg):
+    def flag(mask, tr, en):
         nonlocal bad
+        msg = _m(lang, tr, en)
         for i in d.index[mask & ~bad][:15]:
-            errors.append(f'Satır {d.loc[i, "_satir"]}: {msg}')
+            errors.append(_m(lang, f'Satır {d.loc[i, "_satir"]}: {msg}', f'Row {d.loc[i, "_satir"]}: {msg}'))
         if mask.sum() > 15:
-            errors.append(f'… "{msg}" hatası toplam {int(mask.sum())} satırda var.')
+            errors.append(_m(lang, f'… "{msg}" hatası toplam {int(mask.sum())} satırda var.',
+                             f'… "{msg}" occurs in {int(mask.sum())} rows in total.'))
         bad = bad | mask
 
-    flag(d['latitude'].isna() | d['longitude'].isna(), 'enlem/boylam sayı değil veya boş')
-    flag(~d['latitude'].between(-90, 90) | ~d['longitude'].between(-180, 180), 'koordinat geçersiz (enlem −90..90, boylam −180..180)')
-    flag(d['area_m2'].isna() | ~d['area_m2'].between(20, 5_000_000), 'm² boş ya da 20–5.000.000 aralığında değil')
+    flag(d['latitude'].isna() | d['longitude'].isna(), 'enlem/boylam sayı değil veya boş', 'latitude/longitude is not a number or is empty')
+    flag(~d['latitude'].between(-90, 90) | ~d['longitude'].between(-180, 180),
+         'koordinat geçersiz (enlem −90..90, boylam −180..180)', 'invalid coordinate (latitude −90..90, longitude −180..180)')
+    flag(d['area_m2'].isna() | ~d['area_m2'].between(20, 5_000_000), 'm² boş ya da 20–5.000.000 aralığında değil',
+         'area (m²) is empty or outside 20–5,000,000')
     d['imar'] = d['imar'].astype(str).str.strip().str.title().replace({'Nan': np.nan, '': np.nan})
-    flag(d['imar'].isna(), 'imar durumu boş')
+    flag(d['imar'].isna(), 'imar durumu boş', 'zoning (imar) is empty')
     if 'unit_tl_m2' not in d.columns:
         d['unit_tl_m2'] = d['fiyat_tl'] / d['area_m2']
     elif 'fiyat_tl' in d.columns:
         d['unit_tl_m2'] = d['unit_tl_m2'].fillna(d['fiyat_tl'] / d['area_m2'])
-    flag(d['unit_tl_m2'].isna() | ~d['unit_tl_m2'].between(1, 1_000_000), 'fiyat boş ya da birim fiyat 1–1.000.000 TL/m² aralığında değil')
+    flag(d['unit_tl_m2'].isna() | ~d['unit_tl_m2'].between(1, 1_000_000),
+         'fiyat boş ya da birim fiyat 1–1.000.000 TL/m² aralığında değil', 'price is empty or unit price is outside 1–1,000,000 TL/m²')
     if 'kaks' in d:
-        flag(d['kaks'].notna() & ~d['kaks'].between(0, 20), 'KAKS 0–20 aralığında değil')
+        flag(d['kaks'].notna() & ~d['kaks'].between(0, 20), 'KAKS 0–20 aralığında değil', 'KAKS is outside 0–20')
     if 'gabari' in d:
-        flag(d['gabari'].notna() & ~d['gabari'].between(0, 300), 'gabari 0–300 m aralığında değil')
+        flag(d['gabari'].notna() & ~d['gabari'].between(0, 300), 'gabari 0–300 m aralığında değil', 'gabari is outside 0–300 m')
     ok_geo = ~bad
     if ok_geo.any():
         x, y = TO_UTM.transform(d.loc[ok_geo, 'longitude'].values, d.loc[ok_geo, 'latitude'].values)
         inside = shapely.contains_xy(R['poly_utm'], x, y)
         mask = pd.Series(False, index=d.index)
         mask[d.index[ok_geo]] = ~inside
-        flag(mask, 'konum Çukurova ilçe sınırı dışında (model yalnızca bu ilçe için eğitildi)')
+        flag(mask, 'konum Çukurova ilçe sınırı dışında (model yalnızca bu ilçe için eğitildi)',
+             'location is outside Çukurova district (the model was trained for this district only)')
     dup = d.duplicated(subset=['latitude', 'longitude', 'area_m2', 'unit_tl_m2'], keep='first') & ~bad
     if dup.any():
-        warns.append(f'{int(dup.sum())} satır aynı konum/alan/fiyatla tekrar ediyor; tekrarlar çıkarıldı.')
+        warns.append(_m(lang, f'{int(dup.sum())} satır aynı konum/alan/fiyatla tekrar ediyor; tekrarlar çıkarıldı.',
+                        f'{int(dup.sum())} rows repeat the same location/area/price; duplicates were removed.'))
         d = d[~dup].copy(); bad = bad[~dup]
     known = set(R['imar_options'])
     new_imar = sorted(set(d.loc[~bad, 'imar'].dropna()) - known)
     if new_imar:
-        warns.append(f'Modelin görmediği imar değerleri var: {", ".join(new_imar)}. Kabul edilir ama tahmin güvenilirliği düşüktür.')
+        warns.append(_m(lang, f'Modelin görmediği imar değerleri var: {", ".join(new_imar)}. Kabul edilir ama tahmin güvenilirliği düşüktür.',
+                        f'Zoning values unseen by the model: {", ".join(new_imar)}. Accepted, but prediction reliability is low.'))
     for c in ['tapu', 'yapi_var']:
         if c not in d:
             d[c] = np.nan
@@ -322,10 +353,11 @@ def validate_upload(df, R, drop_bad=True):
         return None, errors, warns
     clean = d[~bad].copy()
     if len(clean) == 0:
-        errors.append('HATA: Geçerli satır kalmadı.')
+        errors.append(_m(lang, 'HATA: Geçerli satır kalmadı.', 'ERROR: No valid rows left.'))
         return None, errors, warns
     if bad.any():
-        warns.append(f'{int(bad.sum())} hatalı satır atlandı, {len(clean)} satır kullanılacak.')
+        warns.append(_m(lang, f'{int(bad.sum())} hatalı satır atlandı, {len(clean)} satır kullanılacak.',
+                        f'{int(bad.sum())} invalid rows were skipped; {len(clean)} rows will be used.'))
     return clean, errors, warns
 
 

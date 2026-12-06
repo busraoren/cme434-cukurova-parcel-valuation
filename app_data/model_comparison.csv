@@ -1,0 +1,13 @@
+﻿Ozellik_kumesi,Model,R2,RMSE_TL_m2,MAE_TL_m2
+B_kaks_gabari+mahalle,LightGBM,0.624,6686.9,3668.43
+C_kaks_gabari-mahalle,HistGradientBoosting,0.61,6813.189,3725.27
+B_kaks_gabari+mahalle,HistGradientBoosting,0.604,6862.489,3758.403
+C_kaks_gabari-mahalle,LightGBM,0.598,6920.04,3659.739
+A_eski_kurulum,HistGradientBoosting,0.595,6944.731,3802.743
+C_kaks_gabari-mahalle,Random Forest,0.592,6966.11,3788.964
+A_eski_kurulum,LightGBM,0.583,7041.752,3717.4
+B_kaks_gabari+mahalle,Random Forest,0.583,7044.942,3790.505
+A_eski_kurulum,Random Forest,0.577,7092.577,3826.446
+C_kaks_gabari-mahalle,XGBoost,0.549,7329.341,3802.558
+B_kaks_gabari+mahalle,XGBoost,0.478,7884.812,4281.989
+A_eski_kurulum,XGBoost,0.465,7979.429,4299.301
