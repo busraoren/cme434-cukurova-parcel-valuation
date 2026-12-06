@@ -1,0 +1,5 @@
+# Veri hazırlama ve eğitim betikleri (Colab) için ek paketler
+-r requirements.txt
+shap
+osmnx
+earthengine-api
