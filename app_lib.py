@@ -73,6 +73,35 @@ def load_resources(app_data):
             'comparison': comp, 'stack': str(app_data / 'features_stack_30m.tif')}
 
 
+class _Stub:
+    """Yüklenemeyen (sürüm farkı yüzünden bulunamayan) sınıfların yerine geçen boş nesne."""
+    def __init__(self, *a, **k):
+        pass
+
+    def __setstate__(self, state):
+        self._state = state
+
+
+def _load_ignoring_missing_classes(path):
+    """joblib.load gibi okur, ama sınıfı bulunamayan nesneleri _Stub ile geçer.
+    Böylece eğitilmiş model açılamasa bile paketteki AYARLAR (özellik listesi, algoritma...) okunabilir."""
+    from joblib import numpy_pickle as npk
+    orig = npk.NumpyUnpickler
+
+    class Tolerant(orig):
+        def find_class(self, module, name):
+            try:
+                return super().find_class(module, name)
+            except (AttributeError, ImportError, ModuleNotFoundError):
+                return _Stub
+
+    npk.NumpyUnpickler = Tolerant
+    try:
+        return joblib.load(path)
+    finally:
+        npk.NumpyUnpickler = orig
+
+
 def load_package(path, train_df):
     """Paketi yükler; sürüm uyuşmazlığı/hata olursa aynı ayarlarla veriden yeniden eğitir."""
     try:
@@ -81,9 +110,7 @@ def load_package(path, train_df):
         return pkg
     except Exception as e:                                   # noqa
         print('Model paketi yüklenemedi, yeniden eğitiliyor:', repr(e)[:200])
-        pkg = joblib.load(path) if Path(path).exists() else None
-        if pkg is None:
-            raise
+        pkg = _load_ignoring_missing_classes(path)           # yalnızca ayarlar kullanılır
         pkg['model'] = mu.refit(pkg, train_df)
         pkg['retrained_on_load'] = True
         return pkg
