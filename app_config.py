@@ -8,9 +8,9 @@ MEMBERS = [
     ('Zeynep Büşra Yıldız', '2310213255', 'https://github.com/zeynepbusrayildiz'),
 ]
 # Yayınladıktan sonra doldurun (boş bırakılırsa "yayın sonrası eklenecek" yazar)
-REPO_URL = ''
+REPO_URL = 'https://github.com/busraoren/cme434-cukurova-parcel-valuation'
 ZENODO_DOI_URL = ''      # örn. https://doi.org/10.5281/zenodo.1234567
-APP_URL = ''
+APP_URL = 'https://cme434-cukurova-parcel-valuation-hkhyvsnqjmxqwjvhvr7lg2.streamlit.app'
 
 DISCLAIMER = ('Sonuçlar yalnızca yol göstericidir; lisanslı bir değerleme uzmanının resmî değerlemesi değildir. '
               '/ Results are guidance only and not an official appraisal by a licensed valuation expert.')

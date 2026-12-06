@@ -25,12 +25,23 @@ import features_local as fl
 st.set_page_config(page_title='Çukurova Arsa Değerleme', page_icon='🗺️', layout='wide')
 
 
+def _data_version():
+    """app_data dosyaları değişince (örn. yeni model/veri push'u) önbellek kendiliğinden yenilensin diye anahtar."""
+    out = []
+    for n in ('model_package.joblib', 'listings_base.csv', 'meta.json', 'grid_features_60m.parquet'):
+        f = APPDATA / n
+        if f.exists():
+            s = f.stat()
+            out.append((n, s.st_size, int(s.st_mtime)))
+    return tuple(out)
+
+
 @st.cache_resource(show_spinner='Veri katmanları yükleniyor (ilk açılışta biraz sürer)…')
-def get_resources():
+def get_resources(version):          # 'version' önbellek anahtarıdır (başında _ olmamalı, yoksa anahtara katılmaz)
     return lib.load_resources(APPDATA)
 
 
-R = get_resources()
+R = get_resources(_data_version())
 S = st.session_state
 
 
@@ -684,7 +695,7 @@ Raster features are aggregated in GEE from 10 m to a common 30 m grid and averag
 """
 LIMITS_TR = """
 **Sınırlılıklar**
-- Yaklaşık 285 ilanla eğitildi; harita bölgesel eğilimi gösterir, tek tek parselin fiyatını belirlemez. Ayrıntılı desenler model gürültüsü olabilir.
+- Yaklaşık 300 ilanla eğitildi; harita bölgesel eğilimi gösterir, tek tek parselin fiyatını belirlemez. Ayrıntılı desenler model gürültüsü olabilir.
 - İstenen fiyatlar (ilan fiyatları) gerçekleşen satış fiyatı değildir; müzakere payı içerir.
 - Bazı özellikler 500 m çözünürlüklüdür (gece ışığı), harita üzerinde kareler görülebilir.
 - Üzerinde yapı olan tarlalar ve özel ürünlü (ör. bahçe) araziler fiyatı farklılaştırabilir.
@@ -692,7 +703,7 @@ LIMITS_TR = """
 """
 LIMITS_EN = """
 **Limitations**
-- Trained on about 285 listings; the map shows regional trends and does not determine the price of an individual parcel. Fine patterns may be model noise.
+- Trained on about 300 listings; the map shows regional trends and does not determine the price of an individual parcel. Fine patterns may be model noise.
 - Asking prices (listing prices) are not transaction prices; they include a negotiation margin.
 - Some features have a 500 m resolution (night-time light), so blocks may be visible on the map.
 - Fields with buildings on them and parcels with special crops (e.g. orchards) can have different prices.

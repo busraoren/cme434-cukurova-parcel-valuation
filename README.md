@@ -9,14 +9,14 @@
 | **Course** | CME434 Geographic Information Systems, Karabük University |
 | **Group members** | Büşra Ören (2310213050) · Zeynep Büşra Yıldız (2310213255) |
 | **Supervisor** | Dr. Öğr. Üyesi Sohaib K. M. Abujayyab |
-| **Hosted system** | _(to be added after deployment: Streamlit Community Cloud link)_ |
+| **Hosted system** | [Streamlit Community Cloud app](https://cme434-cukurova-parcel-valuation-hkhyvsnqjmxqwjvhvr7lg2.streamlit.app) |
 | **Zenodo archive** | _(to be added: DOI)_ |
 
 > **Disclaimer:** Results are guidance only and not an official appraisal by a licensed valuation expert.
 > (Sonuçlar yalnızca yol göstericidir; lisanslı bir değerleme uzmanının resmî değerlemesi değildir.)
 
 ## Overview
-The system estimates the unit price (TL/m²) of land parcels in Çukurova district, Adana, from **285 manually collected, geolocated
+The system estimates the unit price (TL/m²) of land parcels in Çukurova district, Adana, from **304 manually collected, geolocated
 land listings**. Each listing point is enriched with remote-sensing features (Sentinel-2, VIIRS, SRTM, Dynamic World) and accessibility
 features (OpenStreetMap). Spatial autocorrelation is tested with Global Moran's I and LISA; Random Forest, XGBoost, LightGBM and
 HistGradientBoosting are compared with neighbourhood-blocked spatial cross-validation; the best model produces a 30 m value map of
@@ -56,7 +56,7 @@ no external service (no Google Earth Engine, no online API); the online basemap 
 - Vector layers and basemap © OpenStreetMap contributors (ODbL).
 
 ## Limitations
-Small sample (285 listings); asking prices are not transaction prices; some features have a coarse (500 m) resolution; the model is valid
+Small sample (304 listings); asking prices are not transaction prices; some features have a coarse (500 m) resolution; the model is valid
 for Çukurova district only. Details are in the app's "About" page and in the report.
 
 ## License
