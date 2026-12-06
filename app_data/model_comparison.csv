@@ -1,13 +1,13 @@
 ﻿Ozellik_kumesi,Model,R2,RMSE_TL_m2,MAE_TL_m2
-B_kaks_gabari+mahalle,LightGBM,0.624,6686.9,3668.43
-C_kaks_gabari-mahalle,HistGradientBoosting,0.61,6813.189,3725.27
-B_kaks_gabari+mahalle,HistGradientBoosting,0.604,6862.489,3758.403
-C_kaks_gabari-mahalle,LightGBM,0.598,6920.04,3659.739
-A_eski_kurulum,HistGradientBoosting,0.595,6944.731,3802.743
-C_kaks_gabari-mahalle,Random Forest,0.592,6966.11,3788.964
-A_eski_kurulum,LightGBM,0.583,7041.752,3717.4
-B_kaks_gabari+mahalle,Random Forest,0.583,7044.942,3790.505
-A_eski_kurulum,Random Forest,0.577,7092.577,3826.446
-C_kaks_gabari-mahalle,XGBoost,0.549,7329.341,3802.558
-B_kaks_gabari+mahalle,XGBoost,0.478,7884.812,4281.989
-A_eski_kurulum,XGBoost,0.465,7979.429,4299.301
+A_eski_kurulum,HistGradientBoosting,0.596,7156.877,3902.36
+C_kaks_gabari-mahalle,HistGradientBoosting,0.589,7214.171,3891.341
+B_kaks_gabari+mahalle,HistGradientBoosting,0.589,7219.819,3886.308
+B_kaks_gabari+mahalle,LightGBM,0.551,7548.696,3898.955
+C_kaks_gabari-mahalle,LightGBM,0.545,7591.551,3934.036
+A_eski_kurulum,LightGBM,0.541,7632.371,3964.38
+C_kaks_gabari-mahalle,XGBoost,0.533,7691.058,4098.929
+C_kaks_gabari-mahalle,Random Forest,0.522,7788.528,4088.875
+B_kaks_gabari+mahalle,Random Forest,0.514,7846.807,4126.869
+A_eski_kurulum,Random Forest,0.51,7883.096,4152.194
+B_kaks_gabari+mahalle,XGBoost,0.44,8425.413,4712.258
+A_eski_kurulum,XGBoost,0.419,8584.86,4741.037
