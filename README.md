@@ -2,7 +2,7 @@
 
 **Land parcel valuation for Çukurova district, Adana (Türkiye)**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)  <!-- replace XXXXXXX with the real Zenodo record number once it exists -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24930869.svg)](https://doi.org/10.5281/zenodo.24930869)
 
 | | |
 |---|---|
@@ -10,7 +10,7 @@
 | **Group members** | Büşra Ören (2310213050) · Zeynep Büşra Yıldız (2310213255) |
 | **Supervisor** | Dr. Öğr. Üyesi Sohaib K. M. Abujayyab |
 | **Hosted system** | [Streamlit Community Cloud app](https://cme434-cukurova-parcel-valuation-hkhyvsnqjmxqwjvhvr7lg2.streamlit.app) |
-| **Zenodo archive** | _(to be added: DOI)_ |
+| **Zenodo archive** | [10.5281/zenodo.24930869](https://doi.org/10.5281/zenodo.24930869) |
 
 > **Disclaimer:** Results are guidance only and not an official appraisal by a licensed valuation expert.
 > (Sonuçlar yalnızca yol göstericidir; lisanslı bir değerleme uzmanının resmî değerlemesi değildir.)
