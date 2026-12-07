@@ -54,8 +54,8 @@ for imar in REF_IMAR:
     vmax = np.nanpercentile(grid, 98)
     im = ax.imshow(grid, cmap='viridis', vmax=vmax,
                    extent=(tr.c, tr.c + W * tr.a, tr.f + H * tr.e, tr.f))
-    fig.colorbar(im, ax=ax, label='Tahmini değer (TL/m²)')
-    ax.set_title(f'Çukurova, Adana - tahmini arsa değeri (referans: {imar}, 500 m²)\nModel: {pkg["algorithm"]}, {pkg["version"]}, {pkg["trained_at"][:10]}')
+    fig.colorbar(im, ax=ax, label='Estimated land value (TL/m²)')
+    ax.set_title(f'Çukurova, Adana - estimated land value (reference parcel: {imar}, 500 m²)\nModel: {pkg["algorithm"]}, {pkg["version"]}, {pkg["trained_at"][:10]}')
     ax.set_xlabel('X (m, UTM 36N)'); ax.set_ylabel('Y (m)')
     fig.savefig(fl.OUT_DIR / f'land_value_map_{imar}.png', dpi=200, bbox_inches='tight')
     plt.close(fig)

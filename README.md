@@ -27,7 +27,7 @@ the whole district. A Streamlit web GIS application supports buyers, valuation e
 streamlit_app.py            web application (entry point)
 app_lib.py, app_config.py   application helpers and project information
 app_data/                   local data layers used by the app (raster stack, OSM layers, model, grid features)
-scripts/                    data preparation, training, mapping and analysis scripts (02 … 08) and shared modules
+scripts/                    data preparation, training, mapping and analysis scripts (02 … 09) and shared modules
 notebooks/                  Colab notebooks (GEE feature extraction, Moran/LISA, model development, SHAP)
 data/public/                value_points.{csv,gpkg,shp}, regression_dataset.csv (NO raw listing identifiers)
 docs/                       data_dictionary.md and data sources
@@ -44,7 +44,8 @@ requirements.txt            app dependencies (requirements-colab.txt: training /
 6. **30 m value map:** `scripts/06_predict_grid.py`.
 7. **App data:** `scripts/07_prepare_app_data.py` → `app_data/`.
 8. **Spatial autocorrelation and SHAP:** `scripts/08_moran_lisa_shap.py` → Global Moran's I, LISA map, SHAP figures in `outputs/`.
-9. **Run the app:** `pip install -r requirements.txt`, then `streamlit run streamlit_app.py`.
+9. **Sentinel-2 image:** `scripts/09_sentinel2_rgb.py` → true-colour image of the study area with its acquisition date (`outputs/sentinel2_rgb_cukurova.png`).
+10. **Run the app:** `pip install -r requirements.txt`, then `streamlit run streamlit_app.py`.
 
 Training, map generation and the web application all use **the same feature code** (`scripts/features_local.py`). The running app calls
 no external service (no Google Earth Engine, no online API); the online basemap is an optional background only.

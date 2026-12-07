@@ -9,9 +9,10 @@ authors:
   - family-names: "Yıldız"
     given-names: "Zeynep Büşra"
     affiliation: "Karabük University"
+abstract: "Course project (CME434 Geographic Information Systems, Karabük University). Supervisor: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab."
 repository-code: "https://github.com/busraoren/cme434-cukurova-parcel-valuation"
 license: MIT
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-07"
 keywords:
   - GIS
