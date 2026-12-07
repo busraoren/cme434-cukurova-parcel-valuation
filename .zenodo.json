@@ -1,0 +1,13 @@
+{
+  "title": "A GIS and ML-Based Land Parcel Valuation System for Decision Support (Çukurova, Adana)",
+  "upload_type": "software",
+  "description": "<p>GIS and machine-learning system that estimates the unit price (TL/m²) of land parcels in Çukurova district, Adana (Türkiye). 304 manually collected, geolocated listings are enriched with Google Earth Engine remote-sensing features and OpenStreetMap accessibility features; spatial autocorrelation is tested with Global Moran's I and LISA; Random Forest, XGBoost, LightGBM and HistGradientBoosting are compared with spatial cross-validation; the best model produces a 30 m value map and drives a Streamlit decision-support web application. Course project, CME434 Geographic Information Systems, Karabük University. Raw listing identifiers (listing numbers, URLs) are not included.</p>",
+  "creators": [
+    {"name": "Ören, Büşra", "affiliation": "Karabük University"},
+    {"name": "Yıldız, Zeynep Büşra", "affiliation": "Karabük University"}
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": ["GIS", "land valuation", "machine learning", "Moran's I", "LISA", "SHAP", "Google Earth Engine", "OpenStreetMap", "Streamlit", "Çukurova", "Adana"],
+  "language": "eng"
+}

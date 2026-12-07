@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite it as below."
+title: "A GIS and ML-Based Land Parcel Valuation System for Decision Support (Çukurova, Adana)"
+type: software
+authors:
+  - family-names: "Ören"
+    given-names: "Büşra"
+    affiliation: "Karabük University"
+  - family-names: "Yıldız"
+    given-names: "Zeynep Büşra"
+    affiliation: "Karabük University"
+repository-code: "https://github.com/busraoren/cme434-cukurova-parcel-valuation"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-07"
+keywords:
+  - GIS
+  - land valuation
+  - machine learning
+  - spatial autocorrelation
+  - Google Earth Engine
+  - OpenStreetMap
+  - Streamlit
